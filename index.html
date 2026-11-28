@@ -2,10 +2,13 @@
 <!DOCTYPE html>
 <html>
 <head>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Ultrasonic IoT Dashboard</title>
 
 <style>
+
 body {
   font-family: Arial, sans-serif;
   background: #0f172a;
@@ -61,10 +64,16 @@ button {
   font-weight: bold;
 }
 
+button:hover {
+  background: #0ea5e9;
+}
+
 .tablebox {
   overflow-x: auto;
 }
+
 </style>
+
 </head>
 
 <body>
@@ -72,6 +81,7 @@ button {
 <div class="container">
 
 <h1>ESP32 Ultrasonic Monitoring</h1>
+
 <p>IoT Live Distance Monitoring System</p>
 
 <div class="card">
@@ -89,6 +99,7 @@ button {
 <button onclick="loadData()">Refresh Now</button>
 
 </div>
+
 
 <div class="card">
 
@@ -111,27 +122,33 @@ button {
 </table>
 
 </div>
+
 </div>
 
 <p>Automatic Update: Every 5 Seconds</p>
 
 </div>
 
+
 <script>
 
-// Apps Script URL will be added here later
-const API_URL = "YOUR_APPS_SCRIPT_EXEC_URL";
+// Paste your deployed Apps Script URL here
+const API_URL = "https://script.google.com/macros/s/AKfycbzVSgtVul93OguAQiaCsD63rznaPowPaAFmD9q-IAQMYkBhR1AdaNsgsbqIKY9pYCOLTg/exec";
+
 
 function loadData() {
 
-  document.getElementById("status").innerText = "Loading...";
+  document.getElementById("status").innerText =
+    "Loading...";
 
+  // Remove previous script if any
   const oldScript = document.getElementById("jsonp");
 
   if (oldScript) {
     oldScript.remove();
   }
 
+  // JSONP callback
   window.sensorCallback = function(data) {
 
     if (!data || data.length === 0) {
@@ -160,9 +177,13 @@ function loadData() {
     data.forEach(function(item) {
 
       html += "<tr>";
+
       html += "<td>" + item.time + "</td>";
+
       html += "<td>" + item.distance + "</td>";
+
       html += "<td>" + item.device + "</td>";
+
       html += "</tr>";
 
     });
@@ -171,6 +192,7 @@ function loadData() {
 
   };
 
+
   const script = document.createElement("script");
 
   script.id = "jsonp";
@@ -178,16 +200,21 @@ function loadData() {
   script.src = API_URL + "?callback=sensorCallback";
 
   script.onerror = function() {
+
     document.getElementById("status").innerText =
       "Connection Error";
+
   };
 
   document.body.appendChild(script);
 
 }
 
+
+// Initial data
 loadData();
 
+// Refresh every 5 seconds
 setInterval(loadData, 5000);
 
 </script>
