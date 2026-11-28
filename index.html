@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ultrasonic IoT Dashboard</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 900px;
+  margin: auto;
+}
+
+.card {
+  background: #1e293b;
+  padding: 25px;
+  border-radius: 15px;
+  margin: 20px auto;
+}
+
+h1 {
+  color: #38bdf8;
+}
+
+.distance {
+  font-size: 60px;
+  color: #22c55e;
+  font-weight: bold;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  border: 1px solid #475569;
+}
+
+th {
+  background: #334155;
+}
+
+button {
+  padding: 12px 20px;
+  background: #38bdf8;
+  color: black;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.tablebox {
+  overflow-x: auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>ESP32 Ultrasonic Monitoring</h1>
+<p>IoT Live Distance Monitoring System</p>
+
+<div class="card">
+
+<h2>Current Distance</h2>
+
+<div class="distance">
+<span id="distance">--</span> cm
+</div>
+
+<p id="status">Connecting...</p>
+
+<p>Last Updated: <span id="time">--</span></p>
+
+<button onclick="loadData()">Refresh Now</button>
+
+</div>
+
+<div class="card">
+
+<h2>Sensor Data History</h2>
+
+<div class="tablebox">
+
+<table>
+
+<thead>
+<tr>
+<th>Date & Time</th>
+<th>Distance (cm)</th>
+<th>Device</th>
+</tr>
+</thead>
+
+<tbody id="rows"></tbody>
+
+</table>
+
+</div>
+</div>
+
+<p>Automatic Update: Every 5 Seconds</p>
+
+</div>
+
+<script>
+
+// Apps Script URL will be added here later
+const API_URL = "YOUR_APPS_SCRIPT_EXEC_URL";
+
+function loadData() {
+
+  document.getElementById("status").innerText = "Loading...";
+
+  const oldScript = document.getElementById("jsonp");
+
+  if (oldScript) {
+    oldScript.remove();
+  }
+
+  window.sensorCallback = function(data) {
+
+    if (!data || data.length === 0) {
+
+      document.getElementById("status").innerText =
+        "Waiting for data";
+
+      document.getElementById("distance").innerText = "--";
+
+      document.getElementById("rows").innerHTML = "";
+
+      return;
+    }
+
+    document.getElementById("status").innerText =
+      "Connected - Live Data";
+
+    document.getElementById("distance").innerText =
+      data[0].distance;
+
+    document.getElementById("time").innerText =
+      data[0].time;
+
+    let html = "";
+
+    data.forEach(function(item) {
+
+      html += "<tr>";
+      html += "<td>" + item.time + "</td>";
+      html += "<td>" + item.distance + "</td>";
+      html += "<td>" + item.device + "</td>";
+      html += "</tr>";
+
+    });
+
+    document.getElementById("rows").innerHTML = html;
+
+  };
+
+  const script = document.createElement("script");
+
+  script.id = "jsonp";
+
+  script.src = API_URL + "?callback=sensorCallback";
+
+  script.onerror = function() {
+    document.getElementById("status").innerText =
+      "Connection Error";
+  };
+
+  document.body.appendChild(script);
+
+}
+
+loadData();
+
+setInterval(loadData, 5000);
+
+</script>
+
+</body>
+</html>
